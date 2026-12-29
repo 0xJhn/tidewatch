@@ -1,0 +1,122 @@
+<tw-drawer label="Token details" (closed)="closed.emit()">
+  @if (token(); as token) {
+    <header>
+      <tw-avatar [url]="token.imageUrl" [symbol]="token.symbol" />
+      <h2>{{ token.symbol }}</h2>
+      <span class="muted">{{ token.name }}</span>
+      <p class="address num faint">{{ token.address }}</p>
+      @if (token.description) {
+        <p class="description muted">{{ token.description }}</p>
+      }
+      @if (link(); as url) {
+        <a class="out-link" target="_blank" rel="noopener noreferrer" [href]="url"
+          >Open on DEX Screener</a
+        >
+      }
+    </header>
+    @if (token.latest; as market) {
+      <dl>
+        <div>
+          <dt>Price</dt>
+          <dd class="num">{{ market.priceUsd | fmt: 'price' }}</dd>
+        </div>
+        <div>
+          <dt>1 h</dt>
+          <dd><tw-delta [value]="market.priceChangeH1" /></dd>
+        </div>
+        <div>
+          <dt>24 h</dt>
+          <dd><tw-delta [value]="market.priceChangeH24" /></dd>
+        </div>
+        <div>
+          <dt>Volume 1 h</dt>
+          <dd class="num">{{ market.volumeH1 | fmt: 'usd' }}</dd>
+        </div>
+        <div>
+          <dt>Liquidity</dt>
+          <dd class="num">{{ market.liquidityUsd | fmt: 'usd' }}</dd>
+        </div>
+        <div>
+          <dt>Market cap</dt>
+          <dd class="num">{{ market.marketCapUsd | fmt: 'usd' }}</dd>
+        </div>
+        <div>
+          <dt>Buys / sells 1 h</dt>
+          <dd class="num">{{ market.buysH1 }} / {{ market.sellsH1 }}</dd>
+        </div>
+        <div>
+          <dt>First seen</dt>
+          <dd>{{ token.firstSeenAt | ago }}</dd>
+        </div>
+      </dl>
+    }
+    <section>
+      <div class="bar">
+        <h3>Last 24 hours</h3>
+        <div class="segments" role="group" aria-label="What to chart">
+          @for (item of measures; track item.key) {
+            <button
+              type="button"
+              [attr.aria-pressed]="measure() === item.key"
+              (click)="measure.set(item.key)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      </div>
+      @if ((snapshots()?.length ?? 0) > 1) {
+        <tw-history-chart
+          [data]="history()"
+          [format]="format()"
+          [label]="'History of ' + token.symbol"
+        />
+      } @else if (snapshotsResource.error()) {
+        <tw-notice
+          [slim]="true"
+          [failure]="snapshotsResource.error()"
+          (retry)="snapshotsResource.reload()"
+        />
+      } @else {
+        <p class="muted">
+          {{ snapshots() ? 'Not enough history to draw yet.' : 'Fetching history' }}
+        </p>
+      }
+    </section>
+    <section>
+      <h3>Can the volume be trusted?</h3>
+      @if (trust(); as score) {
+        <p class="score">
+          <tw-suspicion [level]="score.suspicion" />
+          <span class="muted"
+            >suspicion: {{ score.trustedShare | fmt: 'share' }} of its volume counts</span
+          >
+        </p>
+        <ul>
+          @for (flag of score.flags; track flag.code) {
+            <li>
+              <strong>{{ flag.label }}</strong><span class="muted">{{ flag.detail }}</span>
+            </li>
+          } @empty {
+            <li class="muted">Nothing odd found.</li>
+          }
+        </ul>
+        <p class="faint">
+          {{
+            score.uniqueTradersH1 === null
+              ? 'Traders not counted yet'
+              : score.uniqueTradersH1 + ' different traders in the last hour'
+          }}. Checked {{ score.scoredAt | ago }}, deep check {{ score.deepCheckedAt | ago }}.
+        </p>
+      } @else if (trustResource.error()) {
+        <p class="muted">Not scored yet. A score needs at least one market refresh.</p>
+      } @else {
+        <p class="muted">Fetching the score</p>
+      }
+    </section>
+  } @else if (tokenResource.error()) {
+    <tw-notice [failure]="tokenResource.error()" (retry)="tokenResource.reload()" />
+  } @else {
+    <tw-notice loading="Fetching the token" />
+  }
+</tw-drawer>

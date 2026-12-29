@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+figcaption {
+  display: flex;
+  gap: var(--gap-4);
+  margin-bottom: var(--gap-2);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+i {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  background: var(--foam);
+
+  &.main {
+    background: var(--signal);
+  }
+}
+
+.plot {
+  position: relative;
+}
+
+svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.tick {
+  fill: var(--ink-3);
+  font: 400 10px / 1 var(--font-num);
+  font-stretch: 75%;
+}
+
+.line {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+
+  &.main {
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+}
+
+.area {
+  fill: var(--signal-wash);
+}
+
+.cross {
+  stroke: var(--ink-3);
+}
+
+circle {
+  fill: var(--foam);
+  stroke: var(--deep);
+  stroke-width: 2;
+
+  &.main {
+    fill: var(--signal);
+  }
+}
+
+.readout {
+  position: absolute;
+  top: 0;
+  display: grid;
+  gap: 2px;
+  margin-left: 10px;
+  padding: var(--gap-2) var(--gap-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--shelf);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  pointer-events: none;
+
+  &.flip {
+    margin-left: -10px;
+    transform: translateX(-100%);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+
+  b {
+    color: var(--ink);
+  }
+}
+
+details {
+  margin-top: var(--gap-2);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.rows {
+  max-height: 240px;
+  margin-top: var(--gap-2);
+  overflow: auto;
+}

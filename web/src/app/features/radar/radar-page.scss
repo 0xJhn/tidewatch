@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+section {
+  min-width: 0;
+  container-type: inline-size;
+  transition: opacity 200ms;
+}
+
+.waiting {
+  opacity: 0.45;
+}
+
+.return {
+  margin-left: var(--edge);
+}
+
+@media (min-width: 1100px) {
+  .split.open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(500px, 37vw, 780px);
+  }
+
+  tw-theme-detail-panel {
+    border-left: 1px solid var(--line-strong);
+  }
+}
+
+@media (max-width: 1099px) {
+  tw-theme-detail-panel {
+    position: fixed;
+    z-index: 25;
+    inset: 0 0 0 auto;
+    width: min(560px, 100vw);
+    overflow-y: auto;
+    border-left: 1px solid var(--line-strong);
+    box-shadow: -40px 0 80px rgb(0 0 0 / 70%);
+  }
+}

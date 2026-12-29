@@ -1,0 +1,61 @@
+.table {
+  td {
+    height: 44px;
+  }
+
+  a {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--signal);
+    }
+  }
+
+  .fill {
+    min-width: 220px;
+  }
+}
+
+.day th {
+  height: 36px;
+  padding-top: var(--gap-2);
+  background: var(--deep);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.ago {
+  margin-left: var(--gap-2);
+  font-size: var(--text-sm);
+}
+
+.change {
+  display: grid;
+  grid-template-columns: 92px 24px auto;
+  align-items: center;
+}
+
+.from {
+  opacity: 0.65;
+}
+
+.after {
+  min-width: 142px;
+}
+
+.verdict {
+  display: flex;
+  gap: var(--gap-3);
+}
+
+.mark {
+  width: 58px;
+  color: var(--ink-2);
+}
+
+.right .mark {
+  color: var(--ink);
+  font-weight: 600;
+}

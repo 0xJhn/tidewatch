@@ -1,0 +1,35 @@
+image:
+  registry: ""          # e.g. myregistry.azurecr.io or 123456789012.dkr.ecr.eu-west-1.amazonaws.com
+  tag: ""               # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# A Secret you create, with the keys: rabbitmq, discovery, themes, trust, radar, flow.
+# Each value is a connection string. Use managed PostgreSQL and RabbitMQ in the cloud.
+connectionsSecret: tidewatch-connections
+
+# A Secret you create, with your GMGN API key under the key: apiKey. Only the flow service gets it.
+gmgnSecret: tidewatch-gmgn
+
+resources:
+  requests: { cpu: 50m, memory: 192Mi }
+  limits: { memory: 512Mi }
+
+services:
+  gateway: {}
+  assistant: {}
+  # One copy each. Extra collectors would multiply calls to rate-limited APIs,
+  # and live updates need a SignalR backplane before radar can have more.
+  discovery: { usesData: true }
+  themes: { usesData: true }
+  trust: { usesData: true }
+  radar: { usesData: true }
+  flow: { usesData: true }
+
+# TideWatch has no login. Keep this off, or put authentication in front of it.
+ingress:
+  enabled: false
+  className: ""
+  host: tidewatch.example.com
+  annotations: {}
+  tlsSecret: ""

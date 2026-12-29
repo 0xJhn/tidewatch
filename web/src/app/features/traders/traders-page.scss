@@ -1,0 +1,31 @@
+.table {
+  td {
+    height: 40px;
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  .fill {
+    min-width: 210px;
+  }
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+}
+
+.lit {
+  color: var(--signal);
+}
+
+.up {
+  color: var(--up);
+}
+
+.down {
+  color: var(--down);
+}

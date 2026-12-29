@@ -1,0 +1,209 @@
+:host {
+  display: block;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+:host-context([data-rewound]) {
+  background: repeating-linear-gradient(-45deg, var(--signal-wash) 0 1px, transparent 1px 9px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2) var(--gap-4);
+  min-height: 46px;
+  padding: var(--gap-2) var(--edge) 0;
+}
+
+.then {
+  color: var(--signal);
+  font: 600 var(--text-lg) / 1.2 var(--font-display);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--gap-4);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  i {
+    width: 14px;
+    height: 8px;
+    border-radius: 1px;
+  }
+
+  .trusted {
+    background: var(--signal-fill);
+  }
+
+  .foam {
+    background: repeating-linear-gradient(-55deg, var(--foam) 0 1.5px, transparent 1.5px 5px);
+  }
+}
+
+.segments {
+  margin-left: auto;
+}
+
+.sea {
+  position: relative;
+  overflow: hidden;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+}
+
+text {
+  fill: var(--ink-3);
+  font: 400 10px / 1 var(--font-num);
+  font-stretch: 75%;
+}
+
+.hour {
+  stroke: var(--line);
+}
+
+.floor {
+  stroke: var(--line-strong);
+}
+
+.froth {
+  fill: url('#foam');
+  opacity: 0.55;
+}
+
+.crest {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.25;
+}
+
+// Covers the froth below the trusted line before the water is drawn on top.
+.bed {
+  fill: var(--abyss);
+}
+
+.body {
+  fill: url('#depth');
+}
+
+.surface {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.cross {
+  stroke: var(--ink-3);
+}
+
+circle {
+  fill: var(--signal);
+  stroke: var(--abyss);
+  stroke-width: 2;
+}
+
+input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  cursor: ew-resize;
+  appearance: none;
+  opacity: 0;
+  touch-action: pan-y;
+
+  &::-webkit-slider-thumb {
+    width: 56px;
+    height: 172px;
+    appearance: none;
+  }
+
+  &::-moz-range-thumb {
+    width: 56px;
+    height: 172px;
+    border: 0;
+  }
+}
+
+.rider {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+}
+
+.mast {
+  position: absolute;
+  top: 18px;
+  bottom: 22px;
+  left: -0.5px;
+  width: 1px;
+  background: var(--signal);
+}
+
+.mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--signal);
+  transition: translate 500ms var(--ease-water);
+
+  tw-logo {
+    font-size: 34px;
+    filter: drop-shadow(0 0 0 var(--abyss)) drop-shadow(0 0 2px var(--abyss));
+  }
+}
+
+input:focus-visible + .rider .mark {
+  border-radius: 4px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tag {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+
+  &.flip {
+    right: 8px;
+    left: auto;
+  }
+
+  b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  &.hover {
+    margin-left: 8px;
+
+    &.flip {
+      right: auto;
+      margin-left: -8px;
+      transform: translateX(-100%);
+    }
+  }
+}
+
+.waiting {
+  padding: var(--gap-3) var(--edge) var(--gap-4);
+  color: var(--ink-2);
+}

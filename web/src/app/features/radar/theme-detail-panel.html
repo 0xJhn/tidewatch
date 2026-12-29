@@ -1,0 +1,131 @@
+<button
+  type="button"
+  class="btn btn-bare close"
+  aria-label="Close theme details"
+  (click)="closed.emit()"
+>
+  ✕
+</button>
+@if (detail(); as theme) {
+  <header>
+    <span class="icon" aria-hidden="true">{{ theme.icon }}</span>
+    <h2>{{ theme.name }}</h2>
+    <tw-stage [stage]="theme.stage" />
+    <p>{{ theme.reason }}. {{ meaning() }}</p>
+  </header>
+  <dl>
+    <div>
+      <dt>Growth</dt>
+      <dd class="num">{{ theme.growth | fmt: 'times' }}</dd>
+    </div>
+    <div>
+      <dt>Trusted 1 h</dt>
+      <dd class="num">{{ theme.trustedVolumeH1 | fmt: 'usd' }}</dd>
+    </div>
+    <div>
+      <dt>Raw 1 h</dt>
+      <dd class="num">{{ theme.rawVolumeH1 | fmt: 'usd' }}</dd>
+    </div>
+    <div>
+      <dt>Normal hour</dt>
+      <dd class="num">{{ theme.normalVolumeH1 | fmt: 'usd' }}</dd>
+    </div>
+    <div>
+      <dt>Top token</dt>
+      <dd class="num">{{ theme.topTokenShare | fmt: 'share' }}</dd>
+    </div>
+  </dl>
+  <section>
+    <div class="bar">
+      <h3>Volume in the last hour, over time</h3>
+      <div class="segments" role="group" aria-label="Chart span">
+        @for (span of spans; track span) {
+          <button type="button" [attr.aria-pressed]="hours() === span" (click)="hours.set(span)">
+            {{ span }} h
+          </button>
+        }
+      </div>
+    </div>
+    @if (theme.history.length > 1) {
+      <tw-history-chart
+        [data]="history()"
+        [format]="usd"
+        [label]="'Trusted and raw volume of ' + theme.name"
+      />
+    } @else {
+      <p class="muted">Not enough history to draw yet.</p>
+    }
+  </section>
+  <h3 class="tokens-head">
+    Busiest tokens <span class="num faint">{{ theme.tokens.length }}</span>
+  </h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th twSort="name" [sorting]="sorting" text>Token</th>
+        <th class="r" twSort="change" [sorting]="sorting">Price, 1 h</th>
+        <th class="r" twSort="volume" [sorting]="sorting">Volume, liquidity</th>
+        <th twSort="suspicion" [sorting]="sorting">Suspicion</th>
+        <th scope="col"><span class="visually-hidden">Link</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (token of tokens(); track token.address) {
+        <tr>
+          <td class="fill">
+            <span class="token">
+              <tw-avatar [url]="token.imageUrl" [symbol]="token.symbol" />
+              <span class="names">
+                <a routerLink="/tokens" [queryParams]="{ token: token.address }">{{
+                  token.symbol || token.address
+                }}</a>
+                <span class="faint" [title]="token.name"
+                  >{{ token.name }}, {{ token.ageHours | fmt: 'age' }} old</span
+                >
+              </span>
+            </span>
+          </td>
+          <td class="r">
+            <span class="num">{{ token.priceUsd | fmt: 'price' }}</span>
+            <tw-delta class="second" [value]="token.priceChangeH1" />
+          </td>
+          <td class="r">
+            <span class="num">{{ token.volumeH1 | fmt: 'usd' }}</span>
+            <span class="second num faint">{{ token.liquidityUsd | fmt: 'usd' }}</span>
+          </td>
+          <td>
+            <tw-suspicion [level]="token.suspicion" [flags]="token.flags" />
+            @if (token.flags[0]; as flag) {
+              <span class="second flag" [title]="flag.detail">
+                {{ flag.label }}
+                @if (token.flags.length > 1) {
+                  , +{{ token.flags.length - 1 }}
+                }
+              </span>
+            }
+          </td>
+          <td>
+            @if (webUrl(token.url); as url) {
+              <a
+                class="out-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                [href]="url"
+                [attr.aria-label]="token.symbol + ' on DEX Screener'"
+                >DEX&nbsp;↗</a
+              >
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="muted">No tokens in this theme at this moment.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else if (resource.error()) {
+  <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+} @else {
+  <tw-notice loading="Opening the theme" />
+}

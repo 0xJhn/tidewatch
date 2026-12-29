@@ -1,0 +1,73 @@
+<tw-drawer label="Trader details" (closed)="closed.emit()">
+  @if (profile(); as profile) {
+    @let row = profile.row;
+    <header>
+      <tw-avatar [url]="row.trader.avatarUrl" [symbol]="name()" />
+      <h2>{{ name() }}</h2>
+      <span class="muted">{{ kinds[row.trader.kind ?? 'None'] }}</span>
+      <p class="address num faint">{{ wallet() }}</p>
+      <p class="tools">
+        <tw-copy-button label="Copy wallet" [text]="copyWallet" />
+        <tw-copy-button label="Copy for Claude" [text]="words" />
+        <a class="out-link" target="_blank" rel="noopener noreferrer" [href]="gmgnUrl()">GMGN</a>
+        @if (xUrl(); as url) {
+          <a class="out-link" target="_blank" rel="noopener noreferrer" [href]="url">X</a>
+        }
+      </p>
+    </header>
+    <dl>
+      <div>
+        <dt>Profit 7 d</dt>
+        <dd class="num">{{ row.stats?.profitUsd | fmt: 'usd' }}</dd>
+      </div>
+      <div>
+        <dt>Win rate</dt>
+        <dd class="num">{{ row.stats?.winRate | fmt: 'share' }}</dd>
+      </div>
+      <div>
+        <dt>Coins 7 d</dt>
+        <dd class="num">{{ row.stats?.coins | fmt: 'count' }}</dd>
+      </div>
+      <div>
+        <dt>Holds for</dt>
+        <dd class="num">{{ hold(row.stats?.holdSeconds) }}</dd>
+      </div>
+      <div>
+        <dt>At least doubled</dt>
+        <dd class="num">{{ row.stats?.bigWins | fmt: 'count' }}</dd>
+      </div>
+      <div>
+        <dt>Lost over half</dt>
+        <dd class="num">{{ row.stats?.bigLosses | fmt: 'count' }}</dd>
+      </div>
+      <div>
+        <dt>Early 24 h</dt>
+        <dd class="num">{{ row.shared ? row.early + ' of ' + row.shared : '–' }}</dd>
+      </div>
+      <div>
+        <dt>Net 24 h</dt>
+        <dd class="num">{{ row.netUsd | fmt: 'usd' }}</dd>
+      </div>
+    </dl>
+    <section>
+      <h3>Could you have copied it?</h3>
+      <p class="line">
+        <tw-state [info]="verdict()" />
+        <span class="muted">{{ verdict().meaning }}</span>
+      </p>
+      <tw-check-list [checks]="row.checks" />
+    </section>
+    <section>
+      <h3>Trades TideWatch saw</h3>
+      @if (profile.trades.length) {
+        <tw-trade-list [trades]="profile.trades" names="coin" />
+      } @else {
+        <p class="muted">None in the last 24 hours.</p>
+      }
+    </section>
+  } @else if (resource.error()) {
+    <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+  } @else {
+    <tw-notice loading="Looking up the trader" />
+  }
+</tw-drawer>

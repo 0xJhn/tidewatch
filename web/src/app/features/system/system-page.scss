@@ -1,0 +1,40 @@
+.table {
+  border-top: 1px solid var(--line);
+
+  td {
+    height: 46px;
+  }
+
+  .fill {
+    min-width: 240px;
+  }
+}
+
+.job {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+.ok span {
+  color: var(--up);
+}
+
+.warning span {
+  color: var(--warn);
+}
+
+.down {
+  font-weight: 600;
+
+  span {
+    color: var(--down);
+  }
+}
+
+.error {
+  color: var(--warn);
+}
+
+h2 {
+  padding: var(--gap-6) var(--edge) var(--gap-3);
+}

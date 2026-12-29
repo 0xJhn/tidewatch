@@ -1,0 +1,102 @@
+<tw-drawer label="Coin details" (closed)="closed.emit()">
+  @if (card(); as card) {
+    @let coin = card.coin;
+    <header>
+      <tw-avatar [url]="coin.logoUrl" [symbol]="coin.symbol" />
+      <h2>{{ coin.symbol }}</h2>
+      <span class="muted name">{{ coin.name }}</span>
+      <tw-watch-button [coin]="coin" />
+      <p class="address num faint">{{ coin.address }}</p>
+      <p class="tools">
+        <tw-copy-button label="Copy address" [text]="copyAddress" />
+        <tw-copy-button label="Copy for Claude" [text]="words" />
+        @for (link of links(); track link.label) {
+          <a class="out-link" target="_blank" rel="noopener noreferrer" [href]="link.url">{{
+            link.label
+          }}</a>
+        }
+      </p>
+    </header>
+    <dl>
+      <div>
+        <dt>Price</dt>
+        <dd class="num">{{ coin.priceUsd | fmt: 'price' }}</dd>
+      </div>
+      <div>
+        <dt>5 min</dt>
+        <dd><tw-delta [value]="coin.change5m" /></dd>
+      </div>
+      <div>
+        <dt>1 h</dt>
+        <dd><tw-delta [value]="coin.change1h" /></dd>
+      </div>
+      <div>
+        <dt>Volume 1 h</dt>
+        <dd class="num">{{ coin.volumeUsd | fmt: 'usd' }}</dd>
+      </div>
+      <div>
+        <dt>Market cap</dt>
+        <dd class="num">{{ coin.marketCapUsd | fmt: 'usd' }}</dd>
+      </div>
+      <div>
+        <dt>Highest cap</dt>
+        <dd class="num">{{ coin.highestMarketCapUsd | fmt: 'usd' }}</dd>
+      </div>
+      <div>
+        <dt>Liquidity</dt>
+        <dd class="num">{{ coin.liquidityUsd | fmt: 'usd' }}</dd>
+      </div>
+      <div>
+        <dt>Holders</dt>
+        <dd class="num">{{ coin.holders | fmt: 'count' }}</dd>
+      </div>
+      <div>
+        <dt>Smart money</dt>
+        <dd class="num">{{ coin.smartWallets | fmt: 'count' }}</dd>
+      </div>
+      <div>
+        <dt>KOLs</dt>
+        <dd class="num">{{ coin.kolWallets | fmt: 'count' }}</dd>
+      </div>
+      <div>
+        <dt>Trading since</dt>
+        <dd>{{ coin.createdAt ? (coin.createdAt | ago) : '–' }}</dd>
+      </div>
+      <div>
+        <dt>Theme</dt>
+        <dd>{{ card.theme?.name ?? '–' }}</dd>
+      </div>
+    </dl>
+    <section>
+      <h3>Should you be careful?</h3>
+      <p class="line">
+        <tw-state [info]="verdicts[card.inspection.verdict]" />
+        <span class="muted">{{ verdicts[card.inspection.verdict].meaning }}</span>
+      </p>
+      <tw-check-list [checks]="card.inspection.checks" />
+    </section>
+    <tw-coin-chart-section [address]="address()" [symbol]="coin.symbol" />
+    <section>
+      <h3>What watched wallets do</h3>
+      @if (card.flow; as flow) {
+        <p class="line">
+          <tw-state [info]="states[flow.state]" />
+          <span class="muted">{{ flow.reason }}, last hour</span>
+        </p>
+      }
+      @if (dossier()?.trades?.length) {
+        <tw-trade-list [trades]="dossier()!.trades" names="trader" />
+      } @else {
+        <p class="muted">None of them traded it while TideWatch was looking.</p>
+      }
+    </section>
+    <tw-coin-wallets [address]="address()" />
+    @if (coin.creator) {
+      <tw-creator-section [wallet]="coin.creator" />
+    }
+  } @else if (resource.error()) {
+    <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+  } @else {
+    <tw-notice loading="Checking the coin" />
+  }
+</tw-drawer>

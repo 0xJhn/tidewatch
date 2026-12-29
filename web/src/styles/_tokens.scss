@@ -1,0 +1,69 @@
+// Dark water. Colour is spent on what moves; everything else stays quiet.
+:root {
+  --abyss: #02090c;
+  --deep: #061216;
+  --shelf: #0b1c22;
+  --reef: #12303a;
+  --line: #11262d;
+  --line-strong: #24464f;
+
+  --ink: #ecf6f6;
+  --ink-2: #a3bac0;
+  --ink-3: #76919a;
+
+  // Trusted volume, focus and "live". Turns to moonlight when the radar is rewound.
+  --signal: #2ee6ff;
+  --signal-fill: #17b8d4;
+  --signal-wash: rgb(46 230 255 / 12%);
+  --signal-ink: #02161b;
+  --foam: #5f7a83;
+
+  --up: #35dd83;
+  --down: #ff6480;
+  --up-wash: rgb(53 221 131 / 16%);
+  --down-wash: rgb(255 100 128 / 16%);
+  --warn: #ffd84a;
+
+  --stage-early: #2ee6ff;
+  --stage-heating: #ff9a3d;
+  --stage-steady: #cfdcda;
+  --stage-fading: #8c99ff;
+  --stage-onecoin: #ffd84a;
+  --stage-quiet: #76919a;
+
+  --font-display: 'Unbounded', 'Onest Variable', sans-serif;
+  --font-body: 'Onest Variable', system-ui, 'Segoe UI', sans-serif;
+  --font-num: 'Martian Mono Variable', ui-monospace, Consolas, monospace;
+
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-md: 0.8125rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.75rem;
+
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 16px;
+  --gap-5: 24px;
+  --gap-6: 40px;
+  --edge: 20px;
+  --radius: 4px;
+
+  --ease-water: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+// Looking at the past: the glow goes out and the water turns to moonlight.
+:root[data-rewound] {
+  --signal: #f1e4c3;
+  --signal-fill: #c2b48e;
+  --signal-wash: rgb(241 228 195 / 11%);
+  --signal-ink: #17130a;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --edge: 12px;
+  }
+}

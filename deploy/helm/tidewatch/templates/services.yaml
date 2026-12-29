@@ -1,0 +1,92 @@
+{{- range $name, $service := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    {{- include "tidewatch.labels" $ | nindent 4 }}
+spec:
+  replicas: 1
+  {{- if $service.usesData }}
+  strategy: { type: Recreate }
+  {{- end }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        {{- include "tidewatch.labels" $ | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: {{ $name }}
+          image: "{{ with $.Values.image.registry }}{{ . }}/{{ end }}tidewatch-{{ $name }}:{{ $.Values.image.tag | default $.Chart.AppVersion }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            # Services answer only to names they know. The probes use localhost.
+            - name: AllowedHosts
+              value: "localhost;{{ $.Release.Name }}-{{ $name }}{{ if and (eq $name "gateway") $.Values.ingress.enabled }};{{ $.Values.ingress.host }}{{ end }}"
+            {{- if $service.usesData }}
+            - { name: Database__Provider, value: Postgres }
+            - { name: Messaging__Transport, value: RabbitMq }
+            - name: ConnectionStrings__database
+              valueFrom: { secretKeyRef: { name: {{ $.Values.connectionsSecret }}, key: {{ $name }} } }
+            - name: ConnectionStrings__rabbitmq
+              valueFrom: { secretKeyRef: { name: {{ $.Values.connectionsSecret }}, key: rabbitmq } }
+            {{- end }}
+            {{- if eq $name "flow" }}
+            - name: Gmgn__ApiKey
+              valueFrom: { secretKeyRef: { name: {{ $.Values.gmgnSecret }}, key: apiKey, optional: true } }
+            {{- end }}
+            {{- if eq $name "gateway" }}
+            {{- range $target, $config := $.Values.services }}
+            {{- if $config.usesData }}
+            - name: ReverseProxy__Clusters__{{ $target }}__Destinations__service__Address
+              value: http://{{ $.Release.Name }}-{{ $target }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- if eq $name "assistant" }}
+            - { name: GatewayUrl, value: "http://{{ $.Release.Name }}-gateway" }
+            {{- end }}
+          startupProbe:
+            httpGet: { path: /alive, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: { path: /health, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+          livenessProbe:
+            httpGet: { path: /alive, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+          resources: {{- toYaml $.Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    {{- include "tidewatch.labels" $ | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+{{- end }}

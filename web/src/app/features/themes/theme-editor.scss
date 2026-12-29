@@ -1,0 +1,69 @@
+form {
+  display: grid;
+  gap: var(--gap-3);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--gap-3);
+}
+
+.icon .input {
+  font-size: var(--text-lg);
+  text-align: center;
+}
+
+.add {
+  display: flex;
+  gap: var(--gap-2);
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+li {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding-left: 10px;
+  border-radius: 13px;
+  background: var(--reef);
+
+  button {
+    height: 26px;
+    padding: 0 9px 0 6px;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font-size: 10px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--down);
+    }
+  }
+}
+
+.none {
+  padding: 0;
+  background: none;
+  color: var(--ink-3);
+}
+
+.message {
+  padding-left: var(--gap-3);
+  border-left: 3px solid var(--down);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}

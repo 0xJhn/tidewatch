@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TideWatch.AppHost/TideWatch.AppHost.csproj" />
+    <Project Path="src/TideWatch.Assistant/TideWatch.Assistant.csproj" />
+    <Project Path="src/TideWatch.Discovery/TideWatch.Discovery.csproj" />
+    <Project Path="src/TideWatch.Flow/TideWatch.Flow.csproj" />
+    <Project Path="src/TideWatch.Gateway/TideWatch.Gateway.csproj" />
+    <Project Path="src/TideWatch.Radar/TideWatch.Radar.csproj" />
+    <Project Path="src/TideWatch.ServiceDefaults/TideWatch.ServiceDefaults.csproj" />
+    <Project Path="src/TideWatch.Themes/TideWatch.Themes.csproj" />
+    <Project Path="src/TideWatch.Trust/TideWatch.Trust.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TideWatch.Assistant.Tests/TideWatch.Assistant.Tests.csproj" />
+    <Project Path="tests/TideWatch.Discovery.Tests/TideWatch.Discovery.Tests.csproj" />
+    <Project Path="tests/TideWatch.Flow.Tests/TideWatch.Flow.Tests.csproj" />
+    <Project Path="tests/TideWatch.Gateway.Tests/TideWatch.Gateway.Tests.csproj" />
+    <Project Path="tests/TideWatch.Radar.Tests/TideWatch.Radar.Tests.csproj" />
+    <Project Path="tests/TideWatch.ServiceDefaults.Tests/TideWatch.ServiceDefaults.Tests.csproj" />
+    <Project Path="tests/TideWatch.Themes.Tests/TideWatch.Themes.Tests.csproj" />
+    <Project Path="tests/TideWatch.Trust.Tests/TideWatch.Trust.Tests.csproj" />
+  </Folder>
+</Solution>

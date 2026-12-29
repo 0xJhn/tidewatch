@@ -1,0 +1,229 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-2);
+  min-height: 30px;
+  padding: 0 var(--gap-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--shelf);
+  color: var(--ink);
+  font: 500 var(--text-sm) / 1 var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--signal);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--reef);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.btn-main {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 650;
+
+  &:hover:not(:disabled) {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--signal-fill);
+  }
+}
+
+.btn-danger {
+  color: var(--down);
+
+  &:hover:not(:disabled) {
+    border-color: var(--down);
+  }
+}
+
+.btn-bare {
+  min-width: 30px;
+  padding: 0 var(--gap-2);
+  border-color: transparent;
+  background: none;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--signal);
+  }
+}
+
+.out-link {
+  color: var(--signal);
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--signal) 40%, transparent);
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--gap-1);
+
+  > span:first-child,
+  > label {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+}
+
+.input {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px var(--gap-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--abyss);
+  color: var(--ink);
+  font: 400 var(--text-md) / 1.4 var(--font-body);
+
+  &::placeholder {
+    color: var(--ink-3);
+  }
+
+  &:focus-visible {
+    border-color: var(--signal);
+    outline-offset: 0;
+  }
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th,
+  td {
+    height: 34px;
+    padding: 0 var(--gap-3);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+
+    &:first-child {
+      padding-left: var(--edge);
+    }
+
+    &:last-child {
+      padding-right: var(--edge);
+    }
+  }
+
+  th {
+    height: 30px;
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+
+  .r {
+    text-align: right;
+  }
+
+  tbody tr:hover {
+    background: var(--deep);
+  }
+
+  .fill {
+    width: 100%;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.page {
+  padding: var(--gap-5) 0 var(--gap-6);
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--gap-3) var(--gap-5);
+  padding: 0 var(--edge) var(--gap-4);
+
+  p {
+    max-width: 68ch;
+    margin-top: var(--gap-1);
+    color: var(--ink-2);
+  }
+}
+
+.table-scroll {
+  /* Keeps hidden labels inside the scrolling area, so they can't widen the page. */
+  position: relative;
+  overflow-x: auto;
+}
+
+.tip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  max-width: 280px;
+  padding: var(--gap-2) var(--gap-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--shelf);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 55%);
+  color: var(--ink);
+  font: 400 var(--text-sm) / 1.45 var(--font-body);
+  pointer-events: none;
+}
+
+.segments {
+  display: flex;
+
+  button {
+    min-height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--ink-2);
+    font: 500 var(--text-sm) / 1 var(--font-body);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--signal);
+      color: var(--ink);
+    }
+  }
+}

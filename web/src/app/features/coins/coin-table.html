@@ -1,0 +1,103 @@
+<div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Watch</span></th>
+        <th twSort="name" [sorting]="sorting" text>Coin</th>
+        <th twSort="theme" [sorting]="sorting" text>Theme</th>
+        <th twSort="safety" [sorting]="sorting" tip="What TideWatch's checks say. Not advice.">
+          Check
+        </th>
+        @if (showsProgress()) {
+          <th
+            class="r"
+            twSort="progress"
+            [sorting]="sorting"
+            tip="How full the launch curve is. At 100% the coin graduates to an open market."
+          >
+            Curve
+          </th>
+        }
+        <th class="r" twSort="price" [sorting]="sorting">Price</th>
+        <th class="r" twSort="change5m" [sorting]="sorting">5 min</th>
+        <th class="r" twSort="change1h" [sorting]="sorting">1 h</th>
+        <th class="r" twSort="volume" [sorting]="sorting" tip="Traded in the chosen period.">
+          Volume
+        </th>
+        <th class="r" twSort="liquidity" [sorting]="sorting">Liquidity</th>
+        <th class="r" twSort="marketCap" [sorting]="sorting">Market cap</th>
+        <th class="r" twSort="holders" [sorting]="sorting">Holders</th>
+        <th class="r" twSort="smart" [sorting]="sorting" tip="Smart-money wallets that hold it.">
+          Smart
+        </th>
+        <th class="r" twSort="kol" [sorting]="sorting" tip="Well-known traders who hold it.">
+          KOL
+        </th>
+        <th
+          class="r"
+          twSort="net"
+          [sorting]="sorting"
+          tip="Bought minus sold by watched wallets in the last hour."
+        >
+          Net 1 h
+        </th>
+        <th class="r" twSort="age" [sorting]="sorting">Age</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (card of rows(); track card.coin.address) {
+        @let coin = card.coin;
+        <tr (click)="panels.openCoin(coin.address)">
+          <td class="star"><tw-watch-button [coin]="coin" /></td>
+          <td class="name">
+            <tw-coin-name
+              [address]="coin.address"
+              [symbol]="coin.symbol"
+              [logoUrl]="coin.logoUrl"
+              [note]="coin.name === coin.symbol ? '' : coin.name"
+            />
+          </td>
+          <td class="theme">
+            @if (card.theme; as theme) {
+              <span [title]="theme.name"
+                ><span aria-hidden="true">{{ theme.icon }}</span> {{ theme.name }}</span
+              >
+            } @else {
+              <span class="faint">–</span>
+            }
+          </td>
+          <td>
+            <tw-state [info]="verdicts[card.inspection.verdict]" [why]="warnings(card)" />
+          </td>
+          @if (showsProgress()) {
+            <td class="r">
+              <span class="num">{{ coin.progress | fmt: 'share' }}</span>
+              <progress [value]="coin.progress ?? 0" max="1" aria-hidden="true"></progress>
+            </td>
+          }
+          <td class="r num">
+            <span [twFlash]="coin.priceUsd">{{ coin.priceUsd | fmt: 'price' }}</span>
+          </td>
+          <td class="r"><tw-delta [value]="coin.change5m" /></td>
+          <td class="r"><tw-delta [value]="coin.change1h" /></td>
+          <td class="r num">{{ coin.volumeUsd | fmt: 'usd' }}</td>
+          <td class="r num">{{ coin.liquidityUsd | fmt: 'usd' }}</td>
+          <td class="r num">
+            <span [twFlash]="coin.marketCapUsd">{{ coin.marketCapUsd | fmt: 'usd' }}</span>
+          </td>
+          <td class="r num">{{ coin.holders | fmt: 'count' }}</td>
+          <td class="r num" [class.lit]="(coin.smartWallets ?? 0) > 0">
+            {{ coin.smartWallets | fmt: 'count' }}
+          </td>
+          <td class="r num" [class.lit]="(coin.kolWallets ?? 0) > 0">
+            {{ coin.kolWallets | fmt: 'count' }}
+          </td>
+          <td class="r num" [title]="card.flow?.reason ?? ''">
+            {{ card.flow?.flow?.netUsd | fmt: 'usd' }}
+          </td>
+          <td class="r num">{{ age(coin.createdAt) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "TideWatch.Themes": {
+      "commandName": "Project",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    }
+  }
+}

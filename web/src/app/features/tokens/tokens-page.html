@@ -1,0 +1,117 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Tokens</h1>
+      <p>
+        Everything TideWatch follows, busiest first unless you sort it. Pick a token to see its
+        history and why it was flagged.
+      </p>
+    </div>
+    <label class="search">
+      <span class="visually-hidden">Search tokens</span>
+      <input
+        class="input"
+        type="search"
+        placeholder="Name, symbol or address"
+        [value]="search()"
+        (input)="typed.set($any($event.target).value)"
+      />
+    </label>
+  </div>
+  @if (resource.error() && !page()) {
+    <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+  } @else if (!page()) {
+    <tw-notice loading="Fetching tokens" />
+  } @else if (!rows().length) {
+    @if (search()) {
+      <tw-notice [title]="'Nothing matches “' + search() + '”'"
+        >Try part of the name, the symbol, or the full address.</tw-notice
+      >
+    } @else {
+      <tw-notice title="No tokens yet"
+        >Discovery adds tokens every few minutes. See System if this stays empty.</tw-notice
+      >
+    }
+  } @else {
+    @if (resource.error()) {
+      <tw-notice [slim]="true" [failure]="resource.error()" (retry)="resource.reload()" />
+    }
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="name" twSort="Name" [sorting]="sorting" text>Token</th>
+            <th class="r" twSort="Price" [sorting]="sorting">Price</th>
+            <th class="r" twSort="ChangeH1" [sorting]="sorting">1 h</th>
+            <th class="r" twSort="ChangeH24" [sorting]="sorting">24 h</th>
+            <th class="r" twSort="VolumeH1" [sorting]="sorting">Volume 1 h</th>
+            <th class="r" twSort="VolumeH24" [sorting]="sorting">Volume 24 h</th>
+            <th class="r" twSort="Trades" [sorting]="sorting">Buys / sells 1 h</th>
+            <th class="r" twSort="Liquidity" [sorting]="sorting">Liquidity</th>
+            <th class="r" twSort="MarketCap" [sorting]="sorting">Market cap</th>
+            <th class="r" twSort="Age" [sorting]="sorting">Age</th>
+            <th scope="col">Suspicion</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of rows(); track item.address) {
+            <tr (click)="go({ token: item.address })">
+              <td class="name">
+                <span class="token">
+                  <tw-avatar [url]="item.imageUrl" [symbol]="item.symbol" />
+                  <button
+                    type="button"
+                    class="link-btn"
+                    (click)="$event.stopPropagation(); go({ token: item.address })"
+                  >
+                    {{ item.symbol }}
+                  </button>
+                  <span class="muted long" [title]="item.name">{{ item.name }}</span>
+                </span>
+              </td>
+              @let market = item.latest;
+              <td class="r num">
+                <span [twFlash]="market?.priceUsd ?? null">{{
+                  market?.priceUsd | fmt: 'price'
+                }}</span>
+              </td>
+              <td class="r"><tw-delta [value]="market?.priceChangeH1 ?? null" /></td>
+              <td class="r"><tw-delta [value]="market?.priceChangeH24 ?? null" /></td>
+              <td class="r num">
+                <span [twFlash]="market?.volumeH1 ?? null">{{
+                  market?.volumeH1 | fmt: 'usd'
+                }}</span>
+              </td>
+              <td class="r num">{{ market?.volumeH24 | fmt: 'usd' }}</td>
+              <td class="r num">
+                {{ market?.buysH1 | fmt: 'count' }}<span class="faint"> / </span
+                >{{ market?.sellsH1 | fmt: 'count' }}
+              </td>
+              <td class="r num">{{ market?.liquidityUsd | fmt: 'usd' }}</td>
+              <td class="r num">{{ market?.marketCapUsd | fmt: 'usd' }}</td>
+              <td class="r num">{{ age(item.pairCreatedAt) }}</td>
+              <td>
+                @if (scores()?.byAddress?.get(item.address); as score) {
+                  <tw-suspicion [level]="score.suspicion" [flags]="score.flags" />
+                } @else {
+                  <span class="faint">{{
+                    scores()?.isComplete ? 'Not flagged' : 'Open to check'
+                  }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <tw-pager
+      [skip]="skip()"
+      [take]="take"
+      [total]="page()?.total ?? 0"
+      (moved)="skip.set($event)"
+    />
+  }
+</div>
+@if (token(); as address) {
+  <tw-token-drawer [address]="address" (closed)="go({ token: null })" />
+}

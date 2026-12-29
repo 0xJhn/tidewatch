@@ -1,0 +1,139 @@
+.columns {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) minmax(280px, 360px);
+  border-top: 1px solid var(--line);
+}
+
+nav {
+  border-right: 1px solid var(--line);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-3);
+    width: 100%;
+    height: 38px;
+    padding: 0 var(--gap-4) 0 var(--edge);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--ink);
+    font: 500 var(--text-md) / 1 var(--font-body);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--deep);
+    }
+
+    &[aria-current='true'] {
+      background: var(--shelf);
+      box-shadow: inset 3px 0 0 var(--signal);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  p {
+    padding: var(--gap-3) var(--edge);
+  }
+}
+
+.icon {
+  width: 20px;
+  font-size: 16px;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor {
+  padding: var(--gap-4) 0;
+
+  h2 {
+    padding: 0 var(--edge) var(--gap-3);
+  }
+
+  tw-theme-editor {
+    display: block;
+    max-width: 760px;
+    padding: 0 var(--edge) var(--gap-5);
+  }
+
+  tw-theme-tokens {
+    display: block;
+    border-top: 1px solid var(--line);
+  }
+}
+
+aside {
+  border-left: 1px solid var(--line);
+
+  h2 {
+    padding: var(--gap-4) var(--edge) var(--gap-2);
+  }
+}
+
+.copilot {
+  display: grid;
+  gap: var(--gap-2);
+  padding: 0 var(--edge);
+}
+
+progress {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: var(--reef);
+  appearance: none;
+
+  &::-webkit-progress-bar {
+    background: var(--reef);
+  }
+
+  &::-webkit-progress-value {
+    background: var(--signal-fill);
+  }
+
+  &::-moz-progress-bar {
+    background: var(--signal-fill);
+  }
+}
+
+.error {
+  color: var(--down);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  aside {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  nav {
+    max-height: 230px;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+}

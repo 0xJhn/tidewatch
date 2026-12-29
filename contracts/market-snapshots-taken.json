@@ -1,0 +1,19 @@
+{
+  "takenAt": "2026-12-29T12:00:00Z",
+  "snapshots": [
+    {
+      "tokenAddress": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
+      "poolAddress": "9Tb2ohu5P16BpBarqd3N27WnkF51Ukfs8Z1GzzLDxVZW",
+      "priceUsd": 0.009862,
+      "liquidityUsd": 929742.73,
+      "marketCapUsd": 9862213,
+      "volumeH1": 2185.09,
+      "volumeH24": 30040.44,
+      "buysH1": 12,
+      "sellsH1": 13,
+      "priceChangeH1": 0.8,
+      "priceChangeH24": 1.46,
+      "pairCreatedAt": "2024-10-10T21:19:04Z"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+<form (submit)="save($event)" novalidate>
+  <div class="pair">
+    <label class="field icon">
+      <span>Emoji</span>
+      <input
+        class="input"
+        maxlength="16"
+        [value]="draft().icon"
+        (input)="change({ icon: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      <span>Name</span>
+      <input
+        class="input"
+        maxlength="60"
+        autocomplete="off"
+        [value]="draft().name"
+        (input)="change({ name: $any($event.target).value })"
+      />
+    </label>
+  </div>
+  <label class="field">
+    <span>Description</span>
+    <input
+      class="input"
+      maxlength="300"
+      autocomplete="off"
+      [value]="draft().description"
+      (input)="change({ description: $any($event.target).value })"
+    />
+  </label>
+  @if (isUnsorted()) {
+    <p class="muted">
+      Unsorted holds the tokens that fit nowhere, so it has no keywords and can't be deleted.
+    </p>
+  } @else {
+    <div class="field">
+      <label for="keyword">Keywords</label>
+      <div class="add">
+        <input
+          id="keyword"
+          class="input"
+          autocomplete="off"
+          placeholder="Type a word and press Enter"
+          [value]="typed()"
+          (input)="typed.set($any($event.target).value)"
+          (keydown.enter)="addTyped($event)"
+        />
+        <button type="button" class="btn" (click)="addTyped()">Add</button>
+      </div>
+    </div>
+    <ul>
+      @for (word of draft().keywords; track word) {
+        <li>
+          {{ word }}
+          <button type="button" [attr.aria-label]="'Remove ' + word" (click)="removeKeyword(word)">
+            ✕
+          </button>
+        </li>
+      } @empty {
+        <li class="none">No keywords yet. Tokens are matched on these words.</li>
+      }
+    </ul>
+  }
+  @if (message()) {
+    <p class="message" role="alert">{{ message() }}</p>
+  }
+  <div class="actions">
+    @if (isConfirming()) {
+      <span>Delete {{ theme()?.name }}? Its tokens get sorted again.</span>
+      <button type="button" class="btn btn-danger" [disabled]="isBusy()" (click)="remove()">
+        Delete theme
+      </button>
+      <button type="button" class="btn" (click)="isConfirming.set(false)">Keep it</button>
+    } @else {
+      <button type="submit" class="btn btn-main" [disabled]="isBusy()">
+        {{ theme() ? 'Save changes' : 'Create theme' }}
+      </button>
+      @if (theme() && !isUnsorted()) {
+        <button type="button" class="btn btn-bare btn-danger" (click)="isConfirming.set(true)">
+          Delete
+        </button>
+      }
+    }
+  </div>
+</form>

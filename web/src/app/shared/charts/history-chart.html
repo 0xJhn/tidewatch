@@ -1,0 +1,109 @@
+<figure>
+  @if (data().series.length > 1) {
+    <figcaption>
+      @for (series of data().series; track series.name) {
+        <span><i [class.main]="series.main"></i>{{ series.name }}</span>
+      }
+    </figcaption>
+  }
+  <div class="plot">
+    <svg
+      role="img"
+      tabindex="0"
+      [attr.aria-label]="label() + '. Use the left and right arrow keys to read values.'"
+      [attr.width]="width()"
+      [attr.height]="height"
+      (pointermove)="point($event)"
+      (pointerleave)="picked.set(null)"
+      (blur)="picked.set(null)"
+      (keydown.arrowleft)="step($event, -1)"
+      (keydown.arrowright)="step($event, 1)"
+    >
+      @for (line of grid(); track line.text) {
+        <line
+          class="grid"
+          [attr.x1]="left()"
+          [attr.x2]="right()"
+          [attr.y1]="line.y"
+          [attr.y2]="line.y"
+        />
+        <text class="tick" text-anchor="end" [attr.x]="left() - 8" [attr.y]="line.y + 3.5">
+          {{ line.text }}
+        </text>
+      }
+      @for (line of lines(); track line.name) {
+        @if (line.area) {
+          <path class="area" [attr.d]="line.area" />
+        }
+        <path class="line" [class.main]="line.main" [attr.d]="line.line" />
+      }
+      @for (run of runs(); track run.from) {
+        <rect
+          y="164"
+          height="5"
+          rx="1"
+          [attr.x]="run.from"
+          [attr.width]="run.to - run.from > 3 ? run.to - run.from - 2 : 1"
+          [style.fill]="'var(--stage-' + stages[run.stage].tone + ')'"
+        />
+      }
+      @for (mark of timeMarks(); track mark.anchor) {
+        <text class="tick" y="186" [attr.x]="mark.x" [attr.text-anchor]="mark.anchor">
+          {{ mark.text }}
+        </text>
+      }
+      @if (reading(); as now) {
+        <line class="cross" [attr.x1]="now.x" [attr.x2]="now.x" [attr.y1]="top" [attr.y2]="floor" />
+        @for (row of now.rows; track row.name) {
+          @if (row.y !== null) {
+            <circle r="4" [class.main]="row.main" [attr.cx]="now.x" [attr.cy]="row.y" />
+          }
+        }
+      }
+    </svg>
+    @if (reading(); as now) {
+      <div class="readout" aria-live="polite" [class.flip]="now.flip" [style.left.px]="now.x">
+        <span class="faint">{{ now.time }}</span>
+        @for (row of now.rows; track row.name) {
+          <span class="row"
+            ><i [class.main]="row.main"></i><b class="num">{{ row.text }}</b> {{ row.name }}</span
+          >
+        }
+        @if (now.stage) {
+          <span class="muted">{{ now.stage }}</span>
+        }
+      </div>
+    }
+  </div>
+  <details>
+    <summary>Show as table</summary>
+    <div class="rows">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Time</th>
+            @for (series of data().series; track series.name) {
+              <th scope="col" class="r">{{ series.name }}</th>
+            }
+            @if (data().stages) {
+              <th scope="col">Stage</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (time of data().times; track $index; let i = $index) {
+            <tr>
+              <td class="num">{{ when(time) }}</td>
+              @for (series of data().series; track series.name) {
+                <td class="num r">{{ format()(series.values[i] ?? null) }}</td>
+              }
+              @if (data().stages; as all) {
+                <td>{{ stages[all[i]!].label }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

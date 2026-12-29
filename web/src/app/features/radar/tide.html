@@ -1,0 +1,93 @@
+<div class="head">
+  @if (store.isRewound()) {
+    <p class="then">Rewound to {{ rewoundText() }}</p>
+    <button type="button" class="btn btn-main" (click)="store.backToLive()">Back to live</button>
+  } @else {
+    <p class="legend">
+      <span><i class="trusted"></i>Trusted volume</span>
+      <span><i class="foam"></i>Discounted as doubtful</span>
+      <span class="faint">Drag the line to rewind</span>
+    </p>
+  }
+  <div class="segments" role="group" aria-label="Time span">
+    @for (span of spans; track span.label) {
+      <button
+        type="button"
+        [attr.aria-pressed]="hours() === span.hours"
+        (click)="hours.set(span.hours)"
+      >
+        {{ span.label }}
+      </button>
+    }
+  </div>
+</div>
+@if (range(); as span) {
+  <div
+    class="sea"
+    [style.height.px]="height"
+    (pointermove)="point($event)"
+    (pointerleave)="hovered.set(null)"
+  >
+    <svg [attr.width]="width()" [attr.height]="height" aria-hidden="true">
+      <defs>
+        <linearGradient id="depth" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="var(--signal-fill)" stop-opacity="0.5" />
+          <stop offset="1" stop-color="var(--signal-fill)" stop-opacity="0.06" />
+        </linearGradient>
+        <pattern
+          id="foam"
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(35)"
+        >
+          <path d="M0 0v6" stroke="var(--foam)" stroke-width="1.6" />
+        </pattern>
+      </defs>
+      @for (mark of marks(); track mark.text) {
+        <line class="hour" y1="18" [attr.y2]="floor" [attr.x1]="mark.x" [attr.x2]="mark.x" />
+        <text [attr.x]="mark.x" [attr.y]="floor + 15" text-anchor="middle">{{ mark.text }}</text>
+      }
+      <path class="froth" [attr.d]="water().foam" />
+      <path class="crest" [attr.d]="water().crest" />
+      <path class="bed" [attr.d]="water().body" />
+      <path class="body" [attr.d]="water().body" />
+      <path class="surface" [attr.d]="water().surface" />
+      <line class="floor" x1="0" [attr.x2]="width()" [attr.y1]="floor" [attr.y2]="floor" />
+      <text class="end" [attr.y]="floor + 15" text-anchor="end" [attr.x]="width() - 8">Now</text>
+      @if (hover(); as at) {
+        <line class="cross" y1="18" [attr.y2]="floor" [attr.x1]="at.x" [attr.x2]="at.x" />
+        <circle r="4" [attr.cx]="at.x" [attr.cy]="at.y" />
+      }
+    </svg>
+    <input
+      type="range"
+      min="0"
+      step="1"
+      aria-label="Rewind the radar"
+      [max]="span.minutes"
+      [value]="minute()"
+      [attr.aria-valuetext]="spoken()"
+      (input)="scrub($event)"
+    />
+    <div class="rider" [style.translate]="rider().x + 'px 0'">
+      <i class="mast"></i>
+      <span class="mark" [style.translate]="'-50% ' + (rider().y - 31) + 'px'">
+        <tw-logo [lookingBack]="store.isRewound()" />
+      </span>
+      @if (!hover()) {
+        <span class="tag" [class.flip]="rider().flip"
+          ><b class="num">{{ rider().trusted }}</b> {{ rider().time }}</span
+        >
+      }
+    </div>
+    @if (hover(); as at) {
+      <span class="tag hover" [class.flip]="at.flip" [style.left.px]="at.x">
+        <b class="num">{{ at.trusted }}</b> trusted of <span class="num">{{ at.raw }}</span> at
+        {{ at.time }}
+      </span>
+    }
+  </div>
+} @else {
+  <p class="waiting">The tide line starts once there is more than a minute of recorded history.</p>
+}

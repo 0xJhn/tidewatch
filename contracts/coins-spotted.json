@@ -1,0 +1,15 @@
+{
+  "coins": [
+    {
+      "tokenAddress": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
+      "imageUrl": "https://images.example/coin.png",
+      "isWashTraded": true
+    },
+    {
+      "tokenAddress": "9Tb2ohu5P16BpBarqd3N27WnkF51Ukfs8Z1GzzLDxVZW",
+      "imageUrl": null,
+      "isWashTraded": null
+    }
+  ],
+  "spottedAt": "2026-12-29T12:00:00Z"
+}

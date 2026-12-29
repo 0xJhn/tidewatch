@@ -1,0 +1,9 @@
+{
+  "tokenAddress": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
+  "suspicion": "Medium",
+  "trustedShare": 0.5,
+  "flags": [
+    { "code": "repeat-traders", "label": "Few wallets, many trades", "detail": "9.2 trades per trader in the last hour" }
+  ],
+  "scoredAt": "2026-12-29T12:00:05Z"
+}

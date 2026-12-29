@@ -1,0 +1,59 @@
+form {
+  display: flex;
+  align-items: end;
+  gap: var(--gap-2);
+
+  .field {
+    width: min(400px, 70vw);
+  }
+
+  .btn {
+    min-height: 34px;
+  }
+}
+
+.problem {
+  padding: 0 var(--edge) var(--gap-3);
+  color: var(--down);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2) var(--gap-3);
+  padding: 0 var(--edge) var(--gap-3);
+  color: var(--ink-2);
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+.name {
+  width: 100%;
+  min-width: 190px;
+  max-width: 0;
+}
+
+h2 {
+  padding: var(--gap-6) var(--edge) var(--gap-3);
+}
+
+ul {
+  padding: 0 var(--edge);
+}
+
+li {
+  display: flex;
+  gap: var(--gap-3);
+  padding: 6px 0;
+
+  .faint {
+    width: 90px;
+  }
+
+  .link-btn {
+    font-weight: 600;
+  }
+}

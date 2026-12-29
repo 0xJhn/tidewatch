@@ -1,0 +1,153 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Watchlist</h1>
+      <p>
+        Up to {{ most }} coins, kept in this browser only. TideWatch checks them every 30 seconds
+        while it is open and tells you when one swings.
+      </p>
+    </div>
+    <form (submit)="$event.preventDefault(); add(address)">
+      <label class="field">
+        <span>Add a coin by address</span>
+        <input #address class="input num" autocomplete="off" spellcheck="false" />
+      </label>
+      <button class="btn btn-main" [disabled]="store.isFull()">Watch</button>
+    </form>
+  </div>
+  @if (problem()) {
+    <p class="problem" role="alert">{{ problem() }}</p>
+  }
+  <div class="bar">
+    <span>Tell me when a coin moves</span>
+    <div class="segments" role="group" aria-label="How far a coin must move">
+      @for (choice of swingChoices; track choice) {
+        <button
+          type="button"
+          [attr.aria-pressed]="store.swingPercent() === choice"
+          (click)="store.swingPercent.set(choice)"
+        >
+          {{ choice }}%
+        </button>
+      }
+    </div>
+    @switch (desktop.permission()) {
+      @case ('default') {
+        <button type="button" class="btn" (click)="desktop.ask()">
+          Also notify me when this tab is hidden
+        </button>
+      }
+      @case ('granted') {
+        <span class="faint">Notifications are on for when this tab is hidden.</span>
+      }
+      @case ('denied') {
+        <span class="faint">Your browser blocks notifications for this page.</span>
+      }
+    }
+  </div>
+  @if (!store.coins().length) {
+    <tw-notice title="You aren't watching any coins"
+      >Click the star next to a coin, or paste an address above.</tw-notice
+    >
+  } @else {
+    @if (store.cards() && !store.cards()?.length) {
+      <tw-flow-notice title="No prices for these coins" [slim]="true"
+        >GMGN doesn't know them.</tw-flow-notice
+      >
+    } @else if (store.resource.error() && !store.cards()) {
+      <tw-notice
+        [slim]="true"
+        [failure]="store.resource.error()"
+        (retry)="store.resource.reload()"
+      />
+    }
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th twSort="name" [sorting]="sorting" text>Coin</th>
+            <th twSort="safety" [sorting]="sorting">Check</th>
+            <th class="r" twSort="price" [sorting]="sorting">Price</th>
+            <th class="r" twSort="sinceAdded" [sorting]="sorting">Since added</th>
+            <th class="r" twSort="change5m" [sorting]="sorting">5 min</th>
+            <th class="r" twSort="change1h" [sorting]="sorting">1 h</th>
+            <th class="r" twSort="liquidity" [sorting]="sorting">Liquidity</th>
+            <th class="r" twSort="marketCap" [sorting]="sorting">Market cap</th>
+            <th
+              twSort="net"
+              [sorting]="sorting"
+              tip="Sorted by what watched wallets bought minus sold in the last hour."
+            >
+              Watched wallets
+            </th>
+            <th twSort="added" [sorting]="sorting">Added</th>
+            <th scope="col"><span class="visually-hidden">Remove</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.watched.address) {
+            @let coin = row.card?.coin;
+            <tr (click)="panels.openCoin(row.watched.address)">
+              <td class="name">
+                <tw-coin-name
+                  [address]="row.watched.address"
+                  [symbol]="row.watched.symbol"
+                  [logoUrl]="coin?.logoUrl ?? null"
+                  [note]="coin?.name ?? ''"
+                />
+              </td>
+              <td>
+                @if (row.card; as card) {
+                  <tw-state [info]="verdicts[card.inspection.verdict]" />
+                } @else {
+                  <span class="faint">–</span>
+                }
+              </td>
+              <td class="r num">
+                <span [twFlash]="coin?.priceUsd ?? null">{{ coin?.priceUsd | fmt: 'price' }}</span>
+              </td>
+              <td class="r"><tw-delta [value]="row.sinceAdded" /></td>
+              <td class="r"><tw-delta [value]="coin?.change5m ?? null" /></td>
+              <td class="r"><tw-delta [value]="coin?.change1h ?? null" /></td>
+              <td class="r num">{{ coin?.liquidityUsd | fmt: 'usd' }}</td>
+              <td class="r num">{{ coin?.marketCapUsd | fmt: 'usd' }}</td>
+              <td>
+                @if (row.card?.flow; as flow) {
+                  <tw-state [info]="states[flow.state]" [why]="flow.reason" />
+                } @else {
+                  <span class="faint">No trades this hour</span>
+                }
+              </td>
+              <td class="muted">{{ row.watched.addedAt | ago }}</td>
+              <td class="r">
+                <button
+                  type="button"
+                  class="btn btn-bare"
+                  [attr.aria-label]="'Stop watching ' + row.watched.symbol"
+                  (click)="$event.stopPropagation(); store.remove(row.watched.address)"
+                >
+                  ✕
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <h2>Swings since you opened TideWatch</h2>
+    <ul>
+      @for (swing of store.swings(); track swing.at + swing.address) {
+        <li>
+          <span class="faint">{{ swing.at | ago }}</span>
+          <button type="button" class="link-btn" (click)="panels.openCoin(swing.address)">
+            {{ swing.symbol }}
+          </button>
+          <tw-delta [value]="swing.change" />
+          <span class="muted num">to {{ swing.priceUsd | fmt: 'price' }}</span>
+        </li>
+      } @empty {
+        <li class="muted">None yet.</li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Themes</h1>
+      <p>
+        Tokens are sorted by keyword first. Changing the words here sorts them again. A token you
+        move by hand stays put.
+      </p>
+    </div>
+    <button type="button" class="btn btn-main" (click)="choose('new')">New theme</button>
+  </div>
+  @if (themesResource.error() && !themes()) {
+    <tw-notice [failure]="themesResource.error()" (retry)="refresh()" />
+  } @else if (!themes()) {
+    <tw-notice loading="Fetching themes" />
+  } @else {
+    <div class="columns">
+      <nav aria-label="Themes">
+        @for (theme of themes(); track theme.slug) {
+          <button
+            type="button"
+            [attr.aria-current]="theme.slug === chosen()?.slug"
+            (click)="choose(theme.slug)"
+          >
+            <span class="icon" aria-hidden="true">{{ theme.icon }}</span>
+            <span class="name">{{ theme.name }}</span>
+            <span class="num faint">{{ theme.tokenCount }}</span>
+          </button>
+        } @empty {
+          <p class="muted">No themes yet.</p>
+        }
+      </nav>
+      <section class="editor">
+        <h2>{{ chosen() ? 'Edit ' + chosen()?.name : 'New theme' }}</h2>
+        <tw-theme-editor [theme]="chosen()" (saved)="afterSave($event)" />
+        @if (chosen(); as theme) {
+          <h2>Tokens in {{ theme.name }}</h2>
+          <tw-theme-tokens [slug]="theme.slug" [themes]="themes() ?? []" (moved)="refresh()" />
+        }
+      </section>
+      <aside>
+        <section>
+          <h2>Suggested themes</h2>
+          @if (suggestions(); as list) {
+            <tw-suggestions [suggestions]="list" (accepted)="refresh()" />
+          } @else if (suggestionsResource.error()) {
+            <tw-notice
+              [slim]="true"
+              [failure]="suggestionsResource.error()"
+              (retry)="suggestionsResource.reload()"
+            />
+          }
+        </section>
+        <section>
+          <h2>GitHub Copilot</h2>
+          @if (status(); as status) {
+            @let copilot = status.copilot;
+            <div class="copilot">
+              @if (copilot.enabled) {
+                <p><strong>On.</strong> It sorts tokens that match no keyword.</p>
+                <p>
+                  <span class="num">{{ copilot.promptsToday }}</span> of
+                  <span class="num">{{ copilot.dailyLimit }}</span> prompts used today
+                </p>
+                <progress
+                  [value]="copilot.promptsToday"
+                  [max]="copilot.dailyLimit || 1"
+                  aria-label="Copilot prompts used today"
+                ></progress>
+              } @else {
+                <p><strong>Off.</strong> Tokens that match no keyword stay in Unsorted.</p>
+              }
+              @if (copilot.lastError) {
+                <span class="error">Last error: {{ copilot.lastError }}</span>
+              }
+              <span class="muted"
+                ><span class="num">{{ status.assigned }}</span> sorted,
+                <span class="num">{{ status.unsorted }}</span> unsorted.</span
+              >
+            </div>
+          } @else if (statusResource.error()) {
+            <tw-notice
+              [slim]="true"
+              [failure]="statusResource.error()"
+              (retry)="statusResource.reload()"
+            />
+          }
+        </section>
+      </aside>
+    </div>
+  }
+</div>

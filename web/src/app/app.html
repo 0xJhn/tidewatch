@@ -1,0 +1,45 @@
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" routerLink="/" aria-label="TideWatch, radar">
+    <tw-logo [lookingBack]="store.isRewound()" />
+    <span>TideWatch</span>
+  </a>
+  <nav aria-label="Main">
+    @for (link of links; track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="samePath"
+      >
+        {{ link.label }}
+        @if (link.news?.(); as unseen) {
+          <b class="num">{{ unseen }}<span class="visually-hidden"> new</span></b>
+        }
+      </a>
+    }
+  </nav>
+  @if (isDemo) {
+    <span class="demo">Demo data</span>
+  }
+  <span class="connection" role="status" [class]="connection().state"
+    ><i></i>{{ connection().text }}</span
+  >
+</header>
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
+@if (panels.coin(); as address) {
+  @defer (on immediate) {
+    <tw-coin-drawer [address]="address" (closed)="panels.close()" />
+  }
+}
+@if (panels.trader(); as wallet) {
+  @defer (on immediate) {
+    <tw-trader-drawer [wallet]="wallet" (closed)="panels.close()" />
+  }
+}
+<footer>
+  Research only. TideWatch shows what happened in public market data. It is not advice, and it never
+  trades.
+</footer>

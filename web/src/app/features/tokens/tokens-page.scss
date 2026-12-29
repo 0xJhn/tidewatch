@@ -1,0 +1,29 @@
+.search {
+  width: min(340px, 100%);
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+.name {
+  width: 100%;
+  min-width: 230px;
+  max-width: 0;
+}
+
+.token {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+
+  button {
+    flex: none;
+    font-weight: 600;
+  }
+}
+
+.long {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

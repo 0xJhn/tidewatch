@@ -1,0 +1,53 @@
+.table tbody tr {
+  cursor: pointer;
+}
+
+th:first-child,
+.star {
+  width: 1%;
+  padding-right: 0;
+}
+
+.name {
+  width: 100%;
+  min-width: 190px;
+  max-width: 0;
+}
+
+.theme span {
+  display: block;
+  overflow: hidden;
+  max-width: 130px;
+  text-overflow: ellipsis;
+
+  span {
+    display: inline;
+  }
+}
+
+.lit {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+progress {
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin-left: auto;
+  border: 0;
+  background: var(--reef);
+  appearance: none;
+
+  &::-webkit-progress-bar {
+    background: var(--reef);
+  }
+
+  &::-webkit-progress-value {
+    background: var(--signal-fill);
+  }
+
+  &::-moz-progress-bar {
+    background: var(--signal-fill);
+  }
+}

@@ -1,0 +1,80 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  services:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: No keys in the repository
+        run: "! git grep -nE 'gmgn_[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'"
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - run: dotnet build --nologo
+      - run: dotnet test --no-build
+      - run: node tests/smoke/smoke.mjs
+
+  containers:
+    # The same end-to-end check on the setup used in Kubernetes: PostgreSQL and RabbitMQ.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: ci-only
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+      rabbitmq:
+        image: rabbitmq:4
+        ports: ["5672:5672"]
+        options: --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - run: dotnet build --nologo
+      - run: node tests/smoke/smoke.mjs --containers
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: web }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: No inline scripts, because the gateway blocks them
+        run: "! grep -E '<script>|onload=' dist/web/browser/index.html"
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f deploy/gateway.Dockerfile -t tidewatch-gateway .
+      - run: docker build -f deploy/service.Dockerfile --build-arg PROJECT=TideWatch.Themes -t tidewatch-themes .
+      - name: The images start and answer
+        run: |
+          docker run -d --name themes -p 8081:8080 tidewatch-themes
+          docker run -d --name gateway -p 8080:8080 tidewatch-gateway
+          for port in 8080 8081; do curl -fsS --retry 30 --retry-all-errors --retry-delay 1 http://localhost:$port/health; done
+          curl -fsS http://localhost:8080/ | grep "<title>TideWatch"
+      - if: failure()
+        run: docker logs themes; docker logs gateway
+      - run: helm lint deploy/helm/tidewatch
+      - run: helm template tidewatch deploy/helm/tidewatch --set ingress.enabled=true > /dev/null

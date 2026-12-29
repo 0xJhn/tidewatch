@@ -1,0 +1,49 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Coins</h1>
+      <p>{{ board().explains }}</p>
+    </div>
+    <label class="toggle">
+      <input
+        type="checkbox"
+        [checked]="hidesRisky()"
+        (change)="hidesRisky.set($any($event.target).checked)"
+      />
+      Hide risky coins
+      @if (hidden()) {
+        <span class="faint num">({{ hidden() }})</span>
+      }
+    </label>
+  </div>
+  <div class="lists">
+    @for (group of groups; track group.label) {
+      <span class="faint" aria-hidden="true">{{ group.label }}</span>
+      <div class="segments" role="group" [attr.aria-label]="group.label">
+        @for (item of group.keys; track item) {
+          <button type="button" [attr.aria-pressed]="key() === item" (click)="choose(item)">
+            {{ boards[item].label }}
+          </button>
+        }
+      </div>
+    }
+    @if (answer()?.asOf; as asOf) {
+      <span class="faint updated">Updated {{ asOf | ago }}</span>
+    }
+  </div>
+  @if (resource.error() && !answer()) {
+    <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+  } @else if (!answer()) {
+    <tw-notice loading="Fetching coins" />
+  } @else if (!answer()?.coins?.length) {
+    <tw-flow-notice title="No coins here yet"
+      >This list fills within two minutes after the start.</tw-flow-notice
+    >
+  } @else if (!cards().length) {
+    <tw-notice title="Every coin in this list is risky"
+      >Turn off "Hide risky coins" to see them anyway.</tw-notice
+    >
+  } @else {
+    <tw-coin-table [cards]="cards()" [showsProgress]="board().showsProgress ?? false" />
+  }
+</div>

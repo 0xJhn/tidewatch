@@ -1,0 +1,108 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Traders</h1>
+      <p>
+        Smart-money and well-known wallets that traded in the last 24 hours. Whoever bought coins
+        before the others did comes first.
+      </p>
+    </div>
+    <div class="segments" role="group" aria-label="Which traders">
+      @for (choice of choices; track choice.label) {
+        <button
+          type="button"
+          [attr.aria-pressed]="kind() === choice.kind"
+          (click)="kind.set(choice.kind)"
+        >
+          {{ choice.label }}
+        </button>
+      }
+    </div>
+  </div>
+  @if (resource.error() && !traders()) {
+    <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+  } @else if (!traders()) {
+    <tw-notice loading="Looking up traders" />
+  } @else if (!rows().length) {
+    <tw-flow-notice title="No traders yet"
+      >They show up as soon as they trade, usually within a minute.</tw-flow-notice
+    >
+  } @else {
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th twSort="name" [sorting]="sorting" text>Trader</th>
+            <th
+              class="r"
+              twSort="early"
+              [sorting]="sorting"
+              tip="How often it bought before most others, of the coins that at least three watched wallets bought."
+            >
+              Early
+            </th>
+            <th class="r" twSort="profit" [sorting]="sorting">Profit 7 d</th>
+            <th
+              class="r"
+              twSort="winRate"
+              [sorting]="sorting"
+              tip="Share of its closed coins that made money."
+            >
+              Win rate
+            </th>
+            <th class="r" twSort="coins" [sorting]="sorting">Coins 7 d</th>
+            <th class="r" twSort="hold" [sorting]="sorting">Holds for</th>
+            <th
+              twSort="follow"
+              [sorting]="sorting"
+              tip="Could somebody have copied this wallet? Hover a row for the reasons."
+            >
+              Copying it
+            </th>
+            <th class="r" twSort="trades" [sorting]="sorting">Trades 24 h</th>
+            <th class="r" twSort="net" [sorting]="sorting" tip="Bought minus sold in 24 hours.">
+              Net 24 h
+            </th>
+            <th class="r" twSort="last" [sorting]="sorting">Last trade</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.trader.wallet) {
+            @let verdict = followable(row.checks);
+            <tr (click)="panels.openTrader(row.trader.wallet)">
+              <td class="fill">
+                <span class="who">
+                  <tw-trader-name [trader]="row.trader" />
+                  <span class="faint">{{ kinds[row.trader.kind ?? 'None'] }}</span>
+                </span>
+              </td>
+              <td class="r num">
+                @if (row.shared) {
+                  <b [class.lit]="row.early > 0">{{ row.early }}</b><span class="faint">
+                    of {{ row.shared }}</span
+                  >
+                } @else {
+                  <span class="faint">–</span>
+                }
+              </td>
+              <td
+                class="r num"
+                [class.up]="(row.stats?.profitUsd ?? 0) > 0"
+                [class.down]="(row.stats?.profitUsd ?? 0) < 0"
+              >
+                {{ row.stats?.profitUsd | fmt: 'usd' }}
+              </td>
+              <td class="r num">{{ row.stats?.winRate | fmt: 'share' }}</td>
+              <td class="r num">{{ row.stats?.coins | fmt: 'count' }}</td>
+              <td class="r num">{{ hold(row.stats?.holdSeconds) }}</td>
+              <td><tw-state [info]="verdict" [why]="verdict.why" /></td>
+              <td class="r num">{{ row.trades }}</td>
+              <td class="r num">{{ row.netUsd | fmt: 'usd' }}</td>
+              <td class="r muted">{{ row.lastTradeAt | ago }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

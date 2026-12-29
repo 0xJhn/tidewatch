@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tidewatch
+description: A radar for crypto themes that discounts faked volume
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -1,0 +1,86 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Report card</h1>
+      <p>
+        How often prices rose after a theme turned Early or Heating, next to the lazy method: just
+        take the theme with the most volume. If TideWatch can't beat that, it isn't adding anything.
+      </p>
+    </div>
+    @if (card(); as card) {
+      <p class="counts">
+        <b class="num">{{ card.graded }}</b> graded, <b class="num">{{ card.pending }}</b> still
+        waiting
+      </p>
+    }
+  </div>
+  @if (resource.error() && !card()) {
+    <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+  } @else if (!card()) {
+    <tw-notice loading="Marking the homework" />
+  } @else if (!card()?.graded) {
+    <tw-notice title="Not enough data yet">
+      A signal is graded once an hour has passed. {{ card()?.pending }} are waiting for their first
+      grade.
+    </tw-notice>
+  } @else {
+    <ul class="legend">
+      <li><i class="ours"></i>TideWatch hit rate</li>
+      <li><i class="range"></i>Where the true rate likely is (95%)</li>
+      <li><i class="simple"></i>Just sort by volume</li>
+    </ul>
+    <div class="grid">
+      <div class="row axis" aria-hidden="true">
+        <span></span>
+        <span class="track"
+          ><i style="left: 0">0%</i><i style="left: 50%">50%, a coin flip</i
+          ><i style="left: 100%">100%</i></span
+        >
+        <span></span>
+      </div>
+      @for (row of rows(); track row.horizon.horizonHours) {
+        <div class="row" [class.thin]="row.isThin">
+          <div>
+            <h2>After {{ row.horizon.horizonHours }} h</h2>
+            <span class="muted"
+              ><span class="num">{{ row.horizon.right }}</span> right of
+              <span class="num">{{ row.horizon.signals }}</span></span
+            >
+          </div>
+          <div class="track" role="img" [attr.aria-label]="row.label">
+            <span class="middle"></span>
+            @if (row.range && row.ours !== null) {
+              <span
+                class="range"
+                [style.left.%]="row.range.low * 100"
+                [style.width.%]="(row.range.high - row.range.low) * 100"
+              ></span>
+              @if (row.simple !== null) {
+                <span class="simple" [style.left.%]="row.simple * 100"
+                  ><b class="num">{{ share(row.simple) }}</b></span
+                >
+              }
+              <span class="ours" [style.left.%]="row.ours * 100"
+                ><b class="num">{{ share(row.ours) }}</b></span
+              >
+            }
+          </div>
+          <div class="verdict">
+            <strong>{{ row.verdict.title }}</strong>
+            <span class="muted">{{ row.verdict.detail }}</span>
+            <span class="muted">
+              Middle price change <tw-delta [value]="row.horizon.medianPriceChange" />, sorted by
+              volume
+              <tw-delta [value]="row.horizon.baselineMedianPriceChange" />
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+    <p class="small-print">
+      Past results only. Prices of new tokens swing wildly, and with fewer than {{ enough }} graded
+      signals the rows are dimmed because the score could be luck.
+    </p>
+  }
+  <tw-alert-scorecard />
+</div>

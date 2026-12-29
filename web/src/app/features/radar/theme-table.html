@@ -1,0 +1,128 @@
+<table>
+  <thead>
+    <tr>
+      <th scope="col" class="rank"><span class="visually-hidden">Rank</span></th>
+      <th class="theme" twSort="name" [sorting]="sorting" text>Theme</th>
+      <th twSort="stage" [sorting]="sorting" class="stage">
+        Stage
+        <button
+          beside
+          type="button"
+          class="link-btn help"
+          popovertarget="stage-guide"
+          aria-label="What the stages mean"
+        >
+          <span aria-hidden="true">?</span>
+        </button>
+      </th>
+      <th
+        class="r"
+        twSort="growth"
+        [sorting]="sorting"
+        tip="Trusted volume in the last hour against this theme's own normal hour."
+      >
+        Growth
+      </th>
+      <th
+        class="volume"
+        twSort="volume"
+        [sorting]="sorting"
+        tip="Solid is trusted volume. Hatched is volume we discounted because it looks faked."
+      >
+        Trusted of raw, 1 h
+      </th>
+      <th
+        class="r wide"
+        twSort="rising"
+        [sorting]="sorting"
+        tip="Sorted by the share of coins that rise."
+      >
+        Rising
+      </th>
+      <th
+        class="r wide"
+        twSort="price"
+        [sorting]="sorting"
+        tip="The middle price change of the theme's tokens over the last hour."
+      >
+        Price 1 h
+      </th>
+      <th
+        class="r wider"
+        twSort="topToken"
+        [sorting]="sorting"
+        tip="How much of the trusted volume comes from the biggest token."
+      >
+        Top token
+      </th>
+      <th class="r wider" twSort="fresh" [sorting]="sorting">New 24 h</th>
+      <th scope="col" class="trend wide">Trend</th>
+    </tr>
+  </thead>
+  <tbody [twGlide]="order()">
+    @for (theme of rows(); track theme.slug; let rank = $index) {
+      <tr
+        [attr.data-key]="theme.slug"
+        [class.selected]="theme.slug === selected()"
+        [class.quiet]="theme.stage === 'Quiet'"
+        [style.--tone]="'var(--stage-' + theme.stage.toLowerCase() + ')'"
+        (click)="picked.emit(theme.slug)"
+      >
+        <td class="rank num">{{ rank + 1 }}</td>
+        <td class="theme">
+          <span class="icon" aria-hidden="true">{{ theme.icon }}</span>
+          <span class="text">
+            <button
+              type="button"
+              class="link-btn name"
+              [attr.aria-expanded]="theme.slug === selected()"
+              (click)="$event.stopPropagation(); picked.emit(theme.slug)"
+            >
+              {{ theme.name }}
+            </button>
+            <span class="reason" [title]="theme.reason">{{ theme.reason }}</span>
+          </span>
+        </td>
+        <td><tw-stage [stage]="theme.stage" /></td>
+        <td class="r">
+          @if (theme.growth === null) {
+            <span class="faint" twTip="No normal hour to compare with yet.">too new</span>
+          } @else {
+            <span class="num growth" [twFlash]="theme.growth">{{
+              theme.growth | fmt: 'times'
+            }}</span>
+          }
+        </td>
+        <td class="volume">
+          <span class="amounts">
+            <b class="num" [twFlash]="theme.trustedVolumeH1">{{
+              theme.trustedVolumeH1 | fmt: 'usd'
+            }}</b>
+            <span class="num faint">{{ theme.rawVolumeH1 | fmt: 'usd' }}</span>
+          </span>
+          <tw-volume-bar [raw]="theme.rawVolumeH1" [trusted]="theme.trustedVolumeH1" />
+        </td>
+        <td class="r wide num">
+          {{ theme.tokensRising }}<span class="faint"> of {{ theme.tokenCount }}</span>
+        </td>
+        <td class="r wide"><tw-delta [value]="theme.medianPriceChangeH1" /></td>
+        <td class="r wider num">{{ theme.topTokenShare | fmt: 'share' }}</td>
+        <td class="r wider num">{{ theme.newTokensH24 }}</td>
+        <td class="trend wide"><tw-sparkline [values]="theme.sparkline" /></td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div popover id="stage-guide">
+  <h2>What the stages mean</h2>
+  <dl>
+    @for (stage of stages; track stage.label) {
+      <dt [style.color]="'var(--stage-' + stage.tone + ')'">
+        <svg viewBox="0 0 16 12" aria-hidden="true"><path [attr.d]="stage.glyph" /></svg
+        >{{ stage.label }}
+      </dt>
+      <dd>{{ stage.meaning }}</dd>
+    }
+  </dl>
+</div>

@@ -1,0 +1,88 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Signals</h1>
+      <p>
+        Every time a theme changed stage, and what its tokens did afterwards. Early and Heating are
+        graded: right means the middle price went up.
+      </p>
+    </div>
+  </div>
+  @if (resource.error() && !page()) {
+    <tw-notice [failure]="resource.error()" (retry)="resource.reload()" />
+  } @else if (!page()) {
+    <tw-notice loading="Fetching signals" />
+  } @else if (!page()?.items?.length) {
+    <tw-notice title="No stage changes yet"
+      >A signal appears here when a theme starts to heat up or fade.</tw-notice
+    >
+  } @else {
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th twSort="at" [sorting]="sorting">Time</th>
+            <th twSort="theme" [sorting]="sorting" text>Theme</th>
+            <th twSort="change" [sorting]="sorting">Change</th>
+            <th scope="col" class="fill">Why</th>
+            @for (hours of horizons(); track hours) {
+              <th class="after" [twSort]="'after' + hours" [sorting]="sorting">
+                After {{ hours }} h
+              </th>
+            }
+          </tr>
+        </thead>
+        @for (group of groups(); track group.day) {
+          <tbody>
+            @if (group.day) {
+              <tr class="day">
+                <th scope="rowgroup" [attr.colspan]="4 + horizons().length">{{ group.day }}</th>
+              </tr>
+            }
+            @for (item of group.items; track item.id) {
+              <tr>
+                <td>
+                  <span class="num">{{
+                    group.day ? clockTime(item.at) : dayAndTime(item.at)
+                  }}</span>
+                  <span class="faint ago">{{ item.at | ago }}</span>
+                </td>
+                <td>
+                  <a routerLink="/" [queryParams]="{ theme: item.themeSlug }"
+                    ><span aria-hidden="true">{{ item.icon }}</span> {{ item.themeName }}</a
+                  >
+                </td>
+                <td>
+                  <span class="change">
+                    <tw-stage class="from" [stage]="item.from" />
+                    <span class="faint">to</span>
+                    <tw-stage [stage]="item.to" />
+                  </span>
+                </td>
+                <td class="fill muted" [title]="item.reason">{{ item.reason }}</td>
+                @for (hours of horizons(); track hours) {
+                  <td class="after">
+                    @if (outcome(item, hours); as result) {
+                      <span class="verdict" [class.right]="result.wasRight">
+                        <span class="mark">{{ result.wasRight ? '✓ Right' : '✕ Wrong' }}</span>
+                        <tw-delta [value]="result.medianPriceChange" />
+                      </span>
+                    } @else {
+                      <span class="faint">{{ missing(item, hours) }}</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        }
+      </table>
+    </div>
+    <tw-pager
+      [skip]="skip()"
+      [take]="take"
+      [total]="page()?.total ?? 0"
+      (moved)="skip.set($event)"
+    />
+  }
+</div>

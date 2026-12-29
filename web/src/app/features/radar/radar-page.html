@@ -1,0 +1,35 @@
+<h1 class="visually-hidden">Radar</h1>
+@if (store.view(); as view) {
+  <tw-status-strip [view]="view" />
+  <tw-tide />
+  @if (store.error(); as error) {
+    <tw-notice [slim]="true" [failure]="error" (retry)="store.refresh()" />
+  }
+  <div class="split" [class.open]="theme()">
+    <section aria-label="Themes" [class.waiting]="store.isRewinding()">
+      @if (themes().length) {
+        <tw-theme-table
+          [themes]="themes()"
+          [selected]="theme() ?? null"
+          (picked)="select($event)"
+        />
+      } @else {
+        <tw-notice title="No themes to rank yet">
+          TideWatch is still collecting. Themes show up here after the first few refreshes.
+        </tw-notice>
+      }
+    </section>
+    @if (theme(); as slug) {
+      <tw-theme-detail-panel [slug]="slug" (closed)="select(null)" />
+    }
+  </div>
+} @else if (store.error()) {
+  <tw-notice [failure]="store.error()" (retry)="store.refresh()" />
+  @if (store.isRewound()) {
+    <button type="button" class="btn btn-main return" (click)="store.backToLive()">
+      Back to live
+    </button>
+  }
+} @else {
+  <tw-notice loading="Reading the water" />
+}
