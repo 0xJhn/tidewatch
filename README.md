@@ -4,6 +4,30 @@ A radar for crypto themes ("narratives") on Solana, and for the coins and trader
 
 TideWatch only reads public data. It has no wallet, places no trades and gives no buy or sell advice.
 
+https://github.com/user-attachments/assets/da343af3-62bb-4c9c-a9f8-7dc99c829821
+
+The video (also in [docs/media/demo.mp4](docs/media/demo.mp4)) and the screenshots use the built-in demo mode: every coin, trader and number in them is made up.
+
+## What it shows
+
+**Radar.** Which themes are heating up, steady or fading. Solid is volume you can trust, hatched is volume that looks faked.
+
+![The radar: a tide chart of trusted and doubtful volume above a ranked list of themes](docs/media/radar.png)
+
+**Desk.** Where smart money and well-known traders put their money, by theme and by coin, with their trades as they come in.
+
+![The desk: strong narratives, crowded coins and a list of live trades](docs/media/desk.png)
+
+**Coins.** What is wrong with a coin, in plain words, next to its chart and the wallets that trade it.
+
+![A coin's details, marked risky because its volume looks faked and its liquidity is low](docs/media/coin.png)
+
+**Traders.** Who bought before the others did, and whether you could have followed them by hand.
+
+![The traders list with early buys, profit, win rate and whether a trader can be copied](docs/media/traders.png)
+
+There is more: public calls and how they turned out, a watchlist, a report card that grades TideWatch's own signals, and [tools for asking Claude](docs/ask-claude.md) about all of it.
+
 ## Run it
 
 You need the .NET 10 SDK and Node 24.
@@ -17,6 +41,14 @@ dotnet run --project src/TideWatch.AppHost
 ```
 
 Open http://localhost:4200. The first themes appear within a minute. Growth and stages become more reliable as history builds up.
+
+### Just look around
+
+This starts only the web app, with made-up data. It needs no key and no .NET.
+
+```powershell
+npm run start:mock --prefix web
+```
 
 ### Connect GMGN
 
