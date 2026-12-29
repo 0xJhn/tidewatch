@@ -88,6 +88,10 @@ h3 {
   tbody tr:hover {
     background: var(--shelf);
   }
+
+  .opens {
+    cursor: pointer;
+  }
 }
 
 .token {
@@ -100,16 +104,14 @@ h3 {
   display: grid;
   min-width: 0;
 
-  a {
+  button {
+    justify-self: start;
+    max-width: 100%;
     font-weight: 600;
-    text-decoration: none;
-
-    &:hover {
-      color: var(--signal);
-    }
+    white-space: nowrap;
   }
 
-  a,
+  button,
   span {
     overflow: hidden;
     text-overflow: ellipsis;

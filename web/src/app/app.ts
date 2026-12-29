@@ -6,12 +6,21 @@ import { Panels } from './core/panels';
 import { RadarStore } from './core/radar/radar-store';
 import { WatchStore } from './core/watch/watch-store';
 import { CoinDrawer } from './features/coin/coin-drawer';
+import { TokenDrawer } from './features/tokens/token-drawer';
 import { TraderDrawer } from './features/traders/trader-drawer';
 import { Logo } from './shared/ui/logo';
 
 @Component({
   selector: 'tw-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CoinDrawer, Logo, TraderDrawer],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    CoinDrawer,
+    Logo,
+    TokenDrawer,
+    TraderDrawer,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

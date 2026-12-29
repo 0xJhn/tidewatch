@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { RadarApi } from '../../core/api/radar-api';
 import { ThemeDetail } from '../../core/models';
+import { Panels } from '../../core/panels';
 import { RadarStore } from '../../core/radar/radar-store';
 import { History, HistoryChart } from '../../shared/charts/history-chart';
 import { thin } from '../../shared/charts/scale';
@@ -33,17 +33,7 @@ const COLUMNS = {
 
 @Component({
   selector: 'tw-theme-detail-panel',
-  imports: [
-    Avatar,
-    Delta,
-    FormatPipe,
-    HistoryChart,
-    Notice,
-    RouterLink,
-    SortHeader,
-    StageBadge,
-    Suspicion,
-  ],
+  imports: [Avatar, Delta, FormatPipe, HistoryChart, Notice, SortHeader, StageBadge, Suspicion],
   templateUrl: './theme-detail-panel.html',
   styleUrl: './theme-detail-panel.scss',
   host: { role: 'region', 'aria-label': 'Theme details' },
@@ -53,6 +43,7 @@ export class ThemeDetailPanel {
   readonly closed = output<void>();
   private readonly api = inject(RadarApi);
   private readonly store = inject(RadarStore);
+  protected readonly panels = inject(Panels);
 
   protected readonly spans = [6, 24, 72];
   protected readonly hours = signal(24);

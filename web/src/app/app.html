@@ -39,6 +39,11 @@
     <tw-trader-drawer [wallet]="wallet" (closed)="panels.close()" />
   }
 }
+@if (panels.token(); as address) {
+  @defer (on immediate) {
+    <tw-token-drawer [address]="address" (closed)="panels.close()" />
+  }
+}
 <footer>
   Research only. TideWatch shows what happened in public market data. It is not advice, and it never
   trades.
