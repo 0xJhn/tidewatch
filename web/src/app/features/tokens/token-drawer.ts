@@ -30,7 +30,7 @@ export class TokenDrawer {
   readonly closed = output<void>();
   private readonly discovery = inject(DiscoveryApi);
   private readonly trustApi = inject(TrustApi);
-  private readonly store = inject(RadarStore);
+  protected readonly store = inject(RadarStore);
 
   protected readonly measures: { key: Measure; label: string }[] = [
     { key: 'priceUsd', label: 'Price' },

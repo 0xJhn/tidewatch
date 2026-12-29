@@ -13,6 +13,9 @@
           >Open on DEX Screener</a
         >
       }
+      @if (store.isRewound()) {
+        <p class="muted">The Radar is rewound, but these are the numbers of now.</p>
+      }
     </header>
     @if (token.latest; as market) {
       <dl>

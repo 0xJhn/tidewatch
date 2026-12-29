@@ -55,14 +55,14 @@
         </thead>
         <tbody>
           @for (item of rows(); track item.address) {
-            <tr (click)="go({ token: item.address })">
+            <tr (click)="panels.openToken(item.address)">
               <td class="name">
                 <span class="token">
                   <tw-avatar [url]="item.imageUrl" [symbol]="item.symbol" />
                   <button
                     type="button"
                     class="link-btn"
-                    (click)="$event.stopPropagation(); go({ token: item.address })"
+                    (click)="$event.stopPropagation(); panels.openToken(item.address)"
                   >
                     {{ item.symbol }}
                   </button>
@@ -112,6 +112,3 @@
     />
   }
 </div>
-@if (token(); as address) {
-  <tw-token-drawer [address]="address" (closed)="go({ token: null })" />
-}

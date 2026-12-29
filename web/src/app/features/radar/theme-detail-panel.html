@@ -71,14 +71,18 @@
     </thead>
     <tbody>
       @for (token of tokens(); track token.address) {
-        <tr>
+        <tr class="opens" (click)="panels.openToken(token.address)">
           <td class="fill">
             <span class="token">
               <tw-avatar [url]="token.imageUrl" [symbol]="token.symbol" />
               <span class="names">
-                <a routerLink="/tokens" [queryParams]="{ token: token.address }">{{
-                  token.symbol || token.address
-                }}</a>
+                <button
+                  type="button"
+                  class="link-btn"
+                  (click)="$event.stopPropagation(); panels.openToken(token.address)"
+                >
+                  {{ token.symbol || token.address }}
+                </button>
                 <span class="faint" [title]="token.name"
                   >{{ token.name }}, {{ token.ageHours | fmt: 'age' }} old</span
                 >
@@ -112,6 +116,7 @@
                 rel="noopener noreferrer"
                 [href]="url"
                 [attr.aria-label]="token.symbol + ' on DEX Screener'"
+                (click)="$event.stopPropagation()"
                 >DEX&nbsp;↗</a
               >
             }

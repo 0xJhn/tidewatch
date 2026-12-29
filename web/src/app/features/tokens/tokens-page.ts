@@ -14,6 +14,7 @@ import { DiscoveryApi } from '../../core/api/discovery-api';
 import { TrustApi } from '../../core/api/trust-api';
 import { Clock } from '../../core/clock';
 import { Page, TokenSort, TrustScore } from '../../core/models';
+import { Panels } from '../../core/panels';
 import { RadarStore } from '../../core/radar/radar-store';
 import { FormatPipe } from '../../shared/format/format-pipe';
 import { duration } from '../../shared/format/format';
@@ -26,20 +27,17 @@ import { Delta } from '../../shared/ui/delta';
 import { Notice } from '../../shared/ui/notice';
 import { Pager } from '../../shared/ui/pager';
 import { Suspicion } from '../../shared/ui/suspicion';
-import { TokenDrawer } from './token-drawer';
 
 const TAKE = 50;
 const MOST = 200;
 
 @Component({
   selector: 'tw-tokens-page',
-  imports: [Avatar, Delta, Flash, FormatPipe, Notice, Pager, SortHeader, Suspicion, TokenDrawer],
+  imports: [Avatar, Delta, Flash, FormatPipe, Notice, Pager, SortHeader, Suspicion],
   templateUrl: './tokens-page.html',
   styleUrl: './tokens-page.scss',
 })
 export class TokensPage {
-  /** Address of the open token, from `?token=`. */
-  readonly token = input<string>();
   /** The router binds undefined when `?search=` is missing. */
   readonly search = input('', { transform: (value: string | undefined) => value ?? '' });
 
@@ -48,6 +46,7 @@ export class TokensPage {
   private readonly store = inject(RadarStore);
   private readonly router = inject(Router);
   private readonly clock = inject(Clock);
+  protected readonly panels = inject(Panels);
 
   protected readonly take = TAKE;
   protected readonly typed = signal('');
@@ -81,11 +80,11 @@ export class TokensPage {
   constructor() {
     toObservable(this.typed)
       .pipe(skipFirst(1), debounceTime(250), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((search) => this.go({ search: search.trim() || null }));
+      .subscribe((search) => this.find(search.trim() || null));
   }
 
-  protected go(queryParams: { search?: string | null; token?: string | null }): void {
-    void this.router.navigate([], { queryParams, queryParamsHandling: 'merge' });
+  private find(search: string | null): void {
+    void this.router.navigate([], { queryParams: { search }, queryParamsHandling: 'merge' });
   }
 
   protected age(iso: string | null): string {

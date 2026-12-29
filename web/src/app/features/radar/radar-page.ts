@@ -1,5 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
+import { Panels } from '../../core/panels';
 import { RadarStore } from '../../core/radar/radar-store';
 import { Notice } from '../../shared/ui/notice';
 import { StatusStrip } from './status-strip';
@@ -12,7 +13,7 @@ import { Tide } from './tide';
   imports: [Notice, StatusStrip, ThemeDetailPanel, ThemeTable, Tide],
   templateUrl: './radar-page.html',
   styleUrl: './radar-page.scss',
-  host: { '(document:keydown.escape)': 'select(null)' },
+  host: { '(document:keydown.escape)': 'leaveTheme()' },
 })
 export class RadarPage {
   /** Selected theme, from `?theme=` so a view can be bookmarked. */
@@ -20,6 +21,7 @@ export class RadarPage {
   protected readonly store = inject(RadarStore);
   protected readonly themes = computed(() => this.store.view()?.themes ?? []);
   private readonly router = inject(Router);
+  private readonly panels = inject(Panels);
 
   constructor() {
     const root = document.documentElement;
@@ -28,6 +30,11 @@ export class RadarPage {
       root.removeAttribute('data-rewound');
       this.store.backToLive();
     });
+  }
+
+  /** Escape closes one thing at a time, and an open sheet lies on top. */
+  protected leaveTheme(): void {
+    if (!this.panels.isOpen()) this.select(null);
   }
 
   protected select(slug: string | null): void {
