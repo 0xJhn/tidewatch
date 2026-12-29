@@ -45,6 +45,7 @@ const check = (code: string, label: string, level: Check['level'], detail: strin
 function checksOf(token: DemoToken): Check[] {
   const top = between(`top-${token.symbol}`, 0.08, 0.42);
   const launched = whole(`launched-${token.symbol}`, 1, 60);
+  const liquidity = snapshotAt(token, openedAt).liquidityUsd ?? 0;
   const checks = [
     check(
       'top-holders',
@@ -65,8 +66,8 @@ function checksOf(token: DemoToken): Check[] {
     check(
       'liquidity',
       'Liquidity',
-      'Pass',
-      `$${whole(`l-${token.symbol}`, 20, 400)},000 in the pool`,
+      liquidity < 10_000 ? 'Fail' : liquidity < 50_000 ? 'Warn' : 'Pass',
+      `$${Math.round(liquidity).toLocaleString('en-US')} in the pool`,
     ),
   ];
   const order = { Fail: 0, Warn: 1, Pass: 2 };
