@@ -4,9 +4,9 @@ A radar for crypto themes ("narratives") on Solana, and for the coins and trader
 
 TideWatch only reads public data. It has no wallet, places no trades and gives no buy or sell advice.
 
-[![TideWatch in 24 seconds: themes ranked without the faked volume, smart-money trades, coin checks and graded signals](docs/media/demo.webp)](docs/media/demo.mp4)
+https://github.com/user-attachments/assets/da343af3-62bb-4c9c-a9f8-7dc99c829821
 
-[Watch the demo with sound](docs/media/demo.mp4) (24 seconds). The video and the screenshots use the built-in demo mode: every coin, trader and number in them is made up.
+The video (also in [docs/media/demo.mp4](docs/media/demo.mp4)) and the screenshots use the built-in demo mode: every coin, trader and number in them is made up.
 
 ## What it shows
 
